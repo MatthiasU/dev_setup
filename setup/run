@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+set -e
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+FILTER=""
+DRY_RUN="0"
+
+for arg in "$@"; do
+    if [[ "$arg" == "--dry" ]]; then
+        DRY_RUN="1"
+    else
+        FILTER="$arg"
+    fi
+done
+
+log() {
+    if [[ "$DRY_RUN" == "1" ]]; then
+        echo "[DRY RUN]: $1"
+    else
+        echo ">>> $1"
+    fi
+}
+
+log "Starting setup (filter: '${FILTER:-none}')"
+
+# Update apt cache once upfront if not a dry run
+if [[ "$DRY_RUN" == "0" ]]; then
+    sudo apt-get update -y
+fi
+
+for script in "$SCRIPT_DIR"/runs/*.sh; do
+    if [[ -n "$FILTER" ]] && [[ "$(basename "$script")" != *"$FILTER"* ]]; then
+        continue
+    fi
+
+    log "Running $(basename "$script")"
+    if [[ "$DRY_RUN" == "0" ]]; then
+        bash "$script"
+    fi
+done
+
+log "Setup complete!"
+
