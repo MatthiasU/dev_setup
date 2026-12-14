@@ -53,6 +53,15 @@ link_item "$DOTFILES_DIR/.vimrc" "$HOME/.vimrc"
 link_item "$DOTFILES_DIR/.editorconfig" "$HOME/.editorconfig"
 link_item "$DOTFILES_DIR/config/shell/zshrc" "$CONFIG_DIR/shell/zshrc"
 
+if [[ -n "${XDG_CONFIG_HOME:-}" ]]; then
+    LAZYGIT_CONFIG_DIR="$XDG_CONFIG_HOME/lazygit"
+elif [[ "$(uname -s)" == "Darwin" ]]; then
+    LAZYGIT_CONFIG_DIR="$HOME/Library/Application Support/lazygit"
+else
+    LAZYGIT_CONFIG_DIR="$CONFIG_DIR/lazygit"
+fi
+link_item "$DOTFILES_DIR/config/lazygit/config.yml" "$LAZYGIT_CONFIG_DIR/config.yml"
+
 # Source shell aliases from ~/.zshrc instead of replacing the Oh My Zsh config from 02-zsh.sh
 # (.zprofile and config/ghostty are skipped as they are macOS-specific)
 if ! grep -qF 'shell/zshrc' "$HOME/.zshrc" 2>/dev/null; then
