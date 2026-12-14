@@ -2,7 +2,8 @@
 set -e
 
 DOTFILES_REPO="https://github.com/MatthiasU/dotfiles.git"
-DOTFILES_DIR="$HOME/dotfiles"
+DOTFILES_DIR="$HOME/.dotfiles"
+CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}"
 
 # 1. Clone or update the dotfiles repository
 if [[ -d "$DOTFILES_DIR/.git" ]]; then
@@ -45,24 +46,24 @@ link_item() {
 }
 
 echo "[CONFIG] Linking dotfiles..."
-link_item "$DOTFILES_DIR/config/nvim" "$HOME/.config/nvim"
+link_item "$DOTFILES_DIR/config/nvim" "$CONFIG_DIR/nvim"
 link_item "$DOTFILES_DIR/config/tmux/.tmux.conf" "$HOME/.tmux.conf"
 link_item "$DOTFILES_DIR/config/git/gitconfig" "$HOME/.gitconfig"
 link_item "$DOTFILES_DIR/.vimrc" "$HOME/.vimrc"
 link_item "$DOTFILES_DIR/.editorconfig" "$HOME/.editorconfig"
-link_item "$DOTFILES_DIR/config/shell/zshrc" "$HOME/.config/shell/zshrc"
+link_item "$DOTFILES_DIR/config/shell/zshrc" "$CONFIG_DIR/shell/zshrc"
 
 # Source shell aliases from ~/.zshrc instead of replacing the Oh My Zsh config from 02-zsh.sh
 # (.zprofile and config/ghostty are skipped as they are macOS-specific)
-if ! grep -qF 'config/shell/zshrc' "$HOME/.zshrc" 2>/dev/null; then
+if ! grep -qF 'shell/zshrc' "$HOME/.zshrc" 2>/dev/null; then
     cat << 'EOF' >> "$HOME/.zshrc"
 
 # Dotfiles shell config
 export EDITOR="nvim"
 export VISUAL="nvim"
-[[ -f "$HOME/.config/shell/zshrc" ]] && source "$HOME/.config/shell/zshrc"
+[[ -f "${XDG_CONFIG_HOME:-$HOME/.config}/shell/zshrc" ]] && source "${XDG_CONFIG_HOME:-$HOME/.config}/shell/zshrc"
 EOF
-    echo "[CONFIG] Sourced ~/.config/shell/zshrc in ~/.zshrc"
+    echo "[CONFIG] Sourced $CONFIG_DIR/shell/zshrc in ~/.zshrc"
 else
-    echo "[OK] ~/.config/shell/zshrc already sourced in ~/.zshrc"
+    echo "[OK] $CONFIG_DIR/shell/zshrc already sourced in ~/.zshrc"
 fi
